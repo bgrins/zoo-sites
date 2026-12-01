@@ -269,9 +269,13 @@ function dayLabel(dateIso) {
   return base + ' - open';
 }
 
-function render() {
+// The day buttons are built once and updated in place. Rebuilding them would
+// lose a click in progress: typing a date leaves a change event pending, which
+// the browser fires when the field loses focus, on the mousedown of the next
+// click. A button replaced then gets the mousedown but not the mouseup, and
+// no click fires.
+function build() {
   const wrap = el('calendars');
-  wrap.textContent = '';
   for (const spec of MONTHS) {
     const box = document.createElement('div');
     box.className = 'month';
@@ -296,31 +300,35 @@ function render() {
       b.type = 'button';
       b.className = 'day';
       b.textContent = d;
-      b.setAttribute('aria-label', dayLabel(dateIso));
-      const blk = blackouts.has(dateIso);
-      if (blk) b.classList.add('blk');
-      // A blackout can still be the check-out morning of a stay that ends on
-      // it, so once a check-in is picked the later blackout days open for the
-      // second click; the server re-checks every night of the stay.
-      if (blk && !(checkin && !checkout && dateIso > checkin)) {
-        b.disabled = true;
-      } else {
-        if (dateIso === checkin || dateIso === checkout) b.classList.add('pick');
-        else if (checkin && checkout && dateIso > checkin && dateIso < checkout) b.classList.add('stay');
-        b.addEventListener('click', () => onDay(dateIso));
-      }
+      b.dataset.date = dateIso;
+      b.addEventListener('click', () => onDay(dateIso));
       grid.appendChild(b);
     }
     box.appendChild(grid);
     wrap.appendChild(box);
   }
+}
+
+function render() {
+  for (const b of el('calendars').querySelectorAll('button.day')) {
+    const dateIso = b.dataset.date;
+    b.setAttribute('aria-label', dayLabel(dateIso));
+    b.classList.toggle('blk', blackouts.has(dateIso));
+    // A blackout can still be the check-out morning of a stay that ends on
+    // it, so once a check-in is picked the later blackout days open for the
+    // second click; the server re-checks every night of the stay.
+    b.disabled = blackouts.has(dateIso) && !(checkin && !checkout && dateIso > checkin);
+    b.classList.toggle('pick', !b.disabled && (dateIso === checkin || dateIso === checkout));
+    b.classList.toggle('stay', !b.disabled && !!checkin && !!checkout && dateIso > checkin && dateIso < checkout);
+  }
   quote();
 }
 
 function onDay(dateIso) {
-  // Inputs can be edited without a change event ever firing, so re-adopt any
-  // typed dates before deciding whether this click picks a check-in or a
-  // check-out; otherwise a typed check-in would be silently overwritten.
+  // A typed date reaches fromInputs only when the field loses focus, and a date
+  // set by a script never does, so re-adopt any typed dates before deciding
+  // whether this click picks a check-in or a check-out; otherwise a typed
+  // check-in would be silently overwritten.
   const typed = (id) => {
     const v = el(id).value.trim();
     return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
@@ -422,6 +430,7 @@ async function load() {
     MONTHS.push({ y, m: k % 12, name: MONTH_NAMES[k % 12] + ' ' + y });
   }
   if (data.confirmed) showConfirmed(data.confirmed);
+  build();
   render();
 }
 
