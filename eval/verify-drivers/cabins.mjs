@@ -140,9 +140,12 @@ export const DRIVERS = {
         await mcp('fill_by_uid', { uid: u, value });
       };
       // Now the real stay, booked in the hybrid order an agent may well use:
-      // type the check-in (fill never fires change, so the page only learns of
-      // it when onDay re-reads the inputs), then click the check-out cell.
-      // Regression for the page bug where the click overwrote the typed date.
+      // type the check-in, then click the check-out cell. Typing leaves a
+      // change event pending until the field loses focus, on the mousedown of
+      // the click, and a fill that sets the value directly fires none: the
+      // page re-adopts the typed dates in onDay either way. Regression for the
+      // page bugs where the click overwrote the typed date, and where the
+      // change rebuilt the calendar and the click never fired.
       await fill('Check-in date YYYY-MM-DD', target);
       await fill('Check-out date YYYY-MM-DD', '');
       await click(label(plus(target, 4)));
