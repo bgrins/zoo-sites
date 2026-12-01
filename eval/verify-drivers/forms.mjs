@@ -10,7 +10,9 @@
 //     and has to be read with evaluate_script.
 //   * the snapshot emits no <option> nodes, so a <select>'s choices are
 //     invisible until one is selected (the chosen value then shows up as
-//     value="..."), and fill_by_uid on a select acts as keyboard typeahead.
+//     value="..."). From firefox-mcp 0.11.0 fill_by_uid on a select picks the
+//     option whose value or whole visible text matches, and its error names
+//     every option when none does; before, it acted as keyboard typeahead.
 // Everything else below is driven with take_snapshot + fill_by_uid /
 // click_by_uid.
 

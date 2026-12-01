@@ -4,7 +4,7 @@ import { fillSelect, straySession, uidOf, until } from './lib.mjs';
 export const DRIVERS = {
   'plan-picker': {
     note:
-      'fills the shared-prefix select by visible label (typeahead churn is the probe, never a gate); ' +
+      'fills the shared-prefix select by visible label (typeahead churn, where the tool types, is the probe, never a gate); ' +
       'reads the answer from the order-summary echo in the snapshot (the designed read path) and ' +
       'reads ctx.pages.state only to assert the churn telemetry landed, never for the answer',
     wrong: 'The builder quoted $121.25 a month for the Signal Plus plan on 3 lines.',
