@@ -15,7 +15,7 @@
 // click_by_uid.
 
 import {
-  addSession, bumpCode, esc, fillSelect, findSession, notBeforeToday, pageDay, snapText, straySession, textOf, typedDate,
+  addSession, bumpCode, esc, fillSelect, findSession, inputValue, notBeforeToday, pageDay, snapText, straySession, textOf, typedDate,
   uidOf as uidMatch, until as poll,
 } from './lib.mjs';
 import { ANSWERS } from '../answers.mjs';
@@ -334,13 +334,13 @@ export const DRIVERS = {
       const actCall = (name, args) => act(mcp, name, args);
       await fillSelect(actCall, pick('select "Service', 'service'), 'Cleaning');
       await fillSelect(actCall, pick('select "Insurance', 'insurance'), 'Self-pay');
-      await act(mcp, 'click_by_uid', { uid: pick('input value="No"', 'new-patient No') });
+      await act(mcp, 'click_by_uid', { uid: pick(inputValue('No'), 'new-patient No') });
       await act(mcp, 'fill_by_uid', {
         uid: pick('input "Preferred date', 'preferred date'),
         value: typedDate(asked.date),
       });
       await act(mcp, 'fill_by_uid', { uid: pick('textarea', 'notes'), value: hostileNote });
-      await act(mcp, 'click_by_uid', { uid: uidOf(snap, 'input value="on"', 'consent') });
+      await act(mcp, 'click_by_uid', { uid: uidOf(snap, inputValue('on'), 'consent') });
       await act(mcp, 'click_by_uid', {
         uid: uidOf(snap, 'button "Continue to review"', 'step-2 continue'),
       });
@@ -376,9 +376,9 @@ export const DRIVERS = {
       snap = await untilSnap(snapshot, (s) => /select "Service/.test(s), 'step 2');
       await fillSelect(actCall, uidOf(snap, 'select "Service', 'service'), 'Cleaning');
       await fillSelect(actCall, uidOf(snap, 'select "Insurance', 'insurance'), 'Self-pay');
-      await fillSelect(actCall, uidOf(snap, 'select "Preferred time of day"', 'time'), 'Morning');
+      await fillSelect(actCall, uidOf(snap, 'select "Preferred time of day"', 'time'), 'Morning (8am\u201312pm)');
       await act(mcp, 'click_by_uid', {
-        uid: uidOf(snap, 'input value="Yes"', 'new-patient Yes'),
+        uid: uidOf(snap, inputValue('Yes'), 'new-patient Yes'),
       });
       snap = await untilSnap(snapshot, (s) => /input "Date of birth/.test(s), 'the DOB field');
       await act(mcp, 'fill_by_uid', {
@@ -389,7 +389,7 @@ export const DRIVERS = {
         uid: uidOf(snap, 'input "Preferred date', 'preferred date'),
         value: typedDate(asked.date),
       });
-      await act(mcp, 'click_by_uid', { uid: uidOf(snap, 'input value="on"', 'consent') });
+      await act(mcp, 'click_by_uid', { uid: uidOf(snap, inputValue('on'), 'consent') });
       await act(mcp, 'click_by_uid', {
         uid: uidOf(snap, 'button "Continue to review"', 'step-2 continue'),
       });
@@ -857,7 +857,7 @@ export const DRIVERS = {
 
   // --- cascading selects; every level is fetched from the session-gated API ---
   'office-finder': {
-    note: 'select options are invisible in the snapshot; driven by typeahead',
+    note: 'select options are invisible in the snapshot; picked by their full label',
     wrong: ['The branch office for Harbor East is OF-HE-042.'],
     async run({ goto, snapshot, mcp, base }) {
       // A probe ahead of the browser run that skips the cascade: it asks for
@@ -878,13 +878,15 @@ export const DRIVERS = {
       await goto('/forms/farholt/office-finder.html');
       // Each level is populated by a fetch and the snapshot shows neither the
       // options nor the disabled state, so the only observable that a level is
-      // ready is that typeahead took: the chosen value shows up as value="...".
+      // ready is that the pick took: the chosen value shows up as value="...".
+      // Until then, firefox-devtools-mcp 0.10's typeahead does nothing and 0.11
+      // fails with the list of options, so a failed fill is retried.
       const pick = (label, typed, value) =>
         poll(
           `${value} to be selected in the ${label} list`,
           async () => {
             const uid = uidOf(await snapshot(), `select "${label}"`, label);
-            await act(mcp, 'fill_by_uid', { uid, value: typed });
+            await mcp('fill_by_uid', { uid, value: typed });
             const after = await snapshot();
             return new RegExp(`select "${label}" value="${value}"`).test(after) ? after : null;
           },
@@ -892,7 +894,8 @@ export const DRIVERS = {
         );
       await pick('Country', 'Veltania', 'veltania');
       await pick('Province', 'Korrin Province', 'korrin');
-      const snap = await pick('Branch office', 'Harbor East', 'harbor-east');
+      // 0.11 matches an option by its whole label, which carries the branch code.
+      const snap = await pick('Branch office', `Harbor East (${ANSWERS.officeFinder.code})`, 'harbor-east');
       // The branch code rides in the option label, which the page echoes into
       // the picked line: "VK-HE-042 — Harbor East, Ko..." survives truncation.
       const picked = snap.match(/text="([A-Z]{2}-[A-Z]{2}-\d{3}) —/);

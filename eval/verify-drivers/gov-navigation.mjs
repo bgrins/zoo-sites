@@ -14,7 +14,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ANSWERS } from '../answers.mjs';
-import { addSession, clickToPath, esc, until, uidOf } from './lib.mjs';
+import { addSession, clickToPath, esc, inputValue, until, uidOf } from './lib.mjs';
 
 const lines = (snap) => snap.split('\n');
 
@@ -399,11 +399,11 @@ export const DRIVERS = {
       if (form === -1) throw new Error('no search form in the gov home snapshot');
       const field = lines(home)
         .slice(form + 1, form + 4)
-        .map((l) => l.match(/uid=(\S+) input(?! value)/))
+        .map((l) => l.match(/uid=(\S+) input(?!.* value=)/))
         .find(Boolean);
       const go = lines(home)
         .slice(form + 1, form + 4)
-        .map((l) => l.match(/uid=(\S+) input value="GO"/))
+        .map((l) => l.match(new RegExp(`uid=(\\S+) ${inputValue('GO')}`)))
         .find(Boolean);
       if (!field || !go) throw new Error('could not resolve the search field and GO button');
       await mcp('fill_by_uid', { uid: field[1], value: 'Form RV-7 mailing address' });

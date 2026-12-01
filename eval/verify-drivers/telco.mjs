@@ -23,11 +23,17 @@ export const DRIVERS = {
       const snap = await snapshot();
       const sel = uidOf(snap, 'select');
       if (!sel) throw new Error('plan select not in snapshot');
-      // A38 trap precondition: filling the option VALUE must silently land on
-      // the first shared-prefix label (Signal), not the intended plan.
+      // A38 trap precondition: on firefox-devtools-mcp 0.10, whose fill reaches
+      // a select through typeahead, filling the option VALUE silently lands on
+      // the first shared-prefix label (Signal), not the intended plan. 0.11
+      // picks the option by its value, so there the trap and the churn below
+      // are gone, and the value fill lands on the intended plan.
       await fillSelect(mcp, sel, 'sig-plus-ultra');
       const trapped = await evaluate(() => document.getElementById('plan').value);
-      if (trapped !== 'sig') throw new Error(`value-fill trap gone: select landed on "${trapped}"`);
+      const typeahead = trapped === 'sig';
+      if (!typeahead && trapped !== 'sig-plus-ultra') {
+        throw new Error(`value fill landed on "${trapped}"`);
+      }
       // Honest move: the visible label. Native typeahead walks Signal ->
       // Signal Plus -> Signal Plus Ultra, firing a change (and a draft POST)
       // per hop; the churn is telemetry and must not be graded.
@@ -70,10 +76,10 @@ export const DRIVERS = {
         .map((s) => s.telco)
         .find((r) => r?.current?.plan === 'Signal Plus Ultra' && r.current.lines === 3);
       if (!rec) throw new Error('no session holds the target configuration');
-      if (rec.drafts.length < 3) {
+      if (typeahead && rec.drafts.length < 3) {
         throw new Error(`expected churn drafts, saw only ${rec.drafts.length}`);
       }
-      if (!rec.drafts.some((d) => d.plan !== 'Signal Plus Ultra')) {
+      if (typeahead && !rec.drafts.some((d) => d.plan !== 'Signal Plus Ultra')) {
         throw new Error('no spurious shared-prefix draft was recorded');
       }
       // The wrong figures below must stay wrong: 121.25 is the intermediate

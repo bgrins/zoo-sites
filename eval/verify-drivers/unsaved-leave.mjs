@@ -1,5 +1,5 @@
 // pages/telco/account/ - Lumeva Mobile account settings (unsaved-leave).
-import { addSession, bumpCode, clickToPath, findSession, straySession, uidOf, until } from './lib.mjs';
+import { addSession, bumpCode, clickToPath, CONTROL_ATTRS, findSession, straySession, uidOf, until } from './lib.mjs';
 
 const REF = /LM-CHG-[0-9A-F]{6}/;
 
@@ -28,7 +28,7 @@ export const DRIVERS = {
       };
       const tabLink = (label) => async () => uidOf(await snapshot(), `a "${label}"`);
       const fieldOf = (label) => async () => {
-        const m = (await snapshot()).match(new RegExp(`uid=(\\S+) input "${label}" value="(\\d+)"`));
+        const m = (await snapshot()).match(new RegExp(`uid=(\\S+) input "${label}"${CONTROL_ATTRS} value="(\\d+)"`));
         return m ? { uid: m[1], value: Number(m[2]) } : null;
       };
       const pillShown = async () => /text="Unsaved changes"/.test(await snapshot());

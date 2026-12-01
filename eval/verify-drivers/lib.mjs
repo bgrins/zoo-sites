@@ -125,6 +125,16 @@ export function esc(literal) {
   return String(literal).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// What firefox-devtools-mcp 0.11 prints between a form control's name and its
+// value: its type and, for a checkbox or radio, its checked state. 0.10 printed
+// neither, and no name for a radio or a submit input.
+export const CONTROL_ATTRS = '(?: type=\\S+)?(?: (?:un)?checked)?';
+
+// An input line found by its value, as either version prints it.
+export function inputValue(value) {
+  return `input(?: "[^"]*")?${CONTROL_ATTRS} value="${esc(value)}"`;
+}
+
 const DAY = 86400000;
 const isoOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
