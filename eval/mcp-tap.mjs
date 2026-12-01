@@ -359,7 +359,7 @@ const READ_ONLY_TOOLS = new Set([
   'list_pages', 'take_snapshot', 'resolve_uid_to_selector', 'list_network_requests', 'get_network_request',
   'list_console_messages', 'screenshot_page', 'screenshot_by_uid', 'list_downloads', 'get_firefox_output',
   'get_firefox_info', 'profiler_is_active', 'list_scripts', 'get_script_source', 'get_logpoint_results', 'get_page_text',
-  'print_page', 'list_extensions',
+  'print_page', 'list_extensions', 'wait_for',
   'browser_console_messages', 'browser_find', 'browser_network_requests', 'browser_network_request',
   'browser_take_screenshot', 'browser_snapshot', 'browser_wait_for',
 ]);

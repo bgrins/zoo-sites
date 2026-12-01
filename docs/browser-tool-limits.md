@@ -1,8 +1,8 @@
 # Browser tool limits
 
-These are observations of `@mozilla/firefox-mcp` 0.11.0 (formerly
+These are observations of `@mozilla/firefox-mcp` 0.11.1 (formerly
 `@mozilla/firefox-devtools-mcp`), not limits of browsers or HTML. Comparisons
-with 0.9.15, 0.10.3 and 0.10.7 are historical. Recheck them when
+with 0.9.15, 0.10.3, 0.10.7 and 0.11.0 are historical. Recheck them when
 the tool changes, and use them to interpret results, not to design fixtures.
 An agent may have other ways to read a page, such as page text or DOM scripting.
 
@@ -27,8 +27,11 @@ An agent may have other ways to read a page, such as page text or DOM scripting.
 - **Native dialogs stay open until `accept_dialog` or `dismiss_dialog`** from
   0.11.0. The click that opened one replies `Dialog opened while tool was
   running: ...`, and other tools are refused while it is open. Firefox's resend
-  prompt (`confirmEx`) is the exception: neither tool can answer it, and it
-  swallows clicks until a navigation clears it. Through 0.10.7, `confirm()` and
+  prompt never opens from 0.11.1: the server sets
+  `dom.confirm_repost.testing.always_accept`, so a reload of a POST result
+  re-POSTs at once and `accept_dialog` finds no dialog. On 0.11.0 neither tool
+  could answer that prompt (`confirmEx`), and it swallowed clicks until a
+  navigation cleared it. Through 0.10.7, `confirm()` and
   `prompt()` were dismissed at once and `alert()` did not block.
 - **Clicks do not wait** (0.10.5 on): a click on a submit button returns before
   the response loads, a click on an element another element covers lands on the

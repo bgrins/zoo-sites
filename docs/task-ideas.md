@@ -326,7 +326,7 @@ first four have landed, ctx.pick without its `sweep` field; the mail bus has not
   `meta.env` and pins time zone, locale, viewport and colour scheme for both
   conditions (`eval/running.md`, "What a paid run pins"). Unpinned,
   `eval/spikes/env.mjs` measured Firefox 156 against 152 when the pins landed (160
-  against 159 on 2026-11-20), a 1366x683 viewport against 1280x720, and dark against
+  against 159 on 2026-11-20, 161 against 159 on 2026-12-01), a 1366x683 viewport against 1280x720, and dark against
   light. T137 needed it, because devtools' date and datetime-local typing order follows
   the locale.
 - **host-routed serving** (landed). `--vhosts` in `serve.mjs`, `eval/run.mjs` and

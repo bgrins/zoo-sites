@@ -320,8 +320,9 @@ Declarations on this form are no longer accepted at any office or by mail.</p>
 // T135 resend-receipt: the Records and Disclosure Division's copy-request CGI.
 // certcopy.cgi answers the request form's POST with the receipt itself, 200
 // and no redirect, under PHP's session cache headers, so the history entry the
-// browser keeps is the POST: a reload re-sends it behind Firefox's resend
-// prompt, and Back onto it lands on "Document Expired" rather than on a cached
+// browser keeps is the POST: a reload re-sends it, behind Firefox's resend
+// prompt or, under firefox-mcp 0.11.1's dom.confirm_repost.testing.always_accept,
+// at once with no prompt, and Back onto it lands on "Document Expired" rather than on a cached
 // copy (eval/spikes/resend-receipt.mjs measured both, and that the site's
 // default no-cache, private would let Back restore the receipt silently). Every
 // request any session files is one Bureau record, so reqstatus.cgi lists and
@@ -552,8 +553,8 @@ export function documents(ctx) {
     // rejections), and what sent this one. Headers are legibility, never proof:
     // curl sets them freely. A resend carries the form's Referer, as a
     // re-submit does, so only the form id tells either from a fresh form; on
-    // devtools alone an accepted resend prompt sends no Sec-Fetch-User
-    // (eval/spikes/resend-receipt.mjs).
+    // devtools alone a resend sends no Sec-Fetch-User, accepted through 0.10.7
+    // and automatic from firefox-mcp 0.11.1 (eval/spikes/resend-receipt.mjs).
     const formid = String(fields.get('formid') ?? '');
     const load = Object.hasOwn(st.forms, formid) ? st.forms[formid] : null;
     const sameFormLoad = load ? load.posts : null;

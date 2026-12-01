@@ -10,7 +10,9 @@
 // Remote Agent sets its recommended prefs on the default branch, so prefs.js
 // shows none of them and drops any user value that matches one. Measured on
 // firefox-devtools-mcp 0.10.7 and @playwright/mcp 0.0.85's playwright-core
-// 1.66.0-alpha-2026-11-09, Firefox 159.0, macOS, 2026-11-10.
+// 1.66.0-alpha-2026-11-09, Firefox 159.0, macOS, 2026-11-10; remeasured on
+// firefox-mcp 0.11.1 and @playwright/mcp 0.0.86, both on Firefox 159.0,
+// 2026-12-01, where firefox-mcp adds dom.confirm_repost.testing.always_accept.
 //
 //   node eval/spikes/launch-prefs.mjs
 
@@ -98,8 +100,9 @@ try {
     'browser.newtabpage.activity-stream.asrouter.providers.whats-new-panel',
     'browser.newtabpage.activity-stream.discoverystream.config', 'browser.newtabpage.activity-stream.feeds.snippets',
     'browser.newtabpage.activity-stream.fxaccounts.endpoint', 'browser.newtabpage.activity-stream.tippyTop.service.endpoint',
-    'browser.policies.applied', 'browser.webapps.checkForUpdates', 'devtools.console.stdout.chrome', 'marionette.port',
-    'media.sanity-test.disabled', 'pdfjs.migrationVersion', 'remote.active-protocols',
+    'browser.policies.applied', 'browser.webapps.checkForUpdates', 'devtools.console.stdout.chrome',
+    'dom.confirm_repost.testing.always_accept', 'marionette.port', 'media.sanity-test.disabled', 'pdfjs.migrationVersion',
+    'remote.active-protocols',
   ]);
   // playwright.cfg's copy of the Remote Agent's recommended prefs (152.0.4's
   // cfg had none): the devtools arm runs with the same values, as defaults.

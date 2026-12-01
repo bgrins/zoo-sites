@@ -1,4 +1,4 @@
-// Probes each condition's tool list and which of its tools no gate driver calls; measured on firefox-devtools-mcp 0.10.7 (Firefox 158.0) and @playwright/mcp 0.0.85 (Firefox 159.0), 2026-11-10; remeasured on firefox-mcp 0.11.0 (Firefox 160.0) and @playwright/mcp 0.0.86 (Firefox 159.0), 2026-11-20.
+// Probes each condition's tool list and which of its tools no gate driver calls; measured on firefox-devtools-mcp 0.10.7 (Firefox 158.0) and @playwright/mcp 0.0.85 (Firefox 159.0), 2026-11-10; remeasured on firefox-mcp 0.11.0 (Firefox 160.0) and @playwright/mcp 0.0.86 (Firefox 159.0), 2026-11-20; remeasured on firefox-mcp 0.11.1 (Firefox 161.0) and @playwright/mcp 0.0.86 (Firefox 159.0), 2026-12-01.
 //
 //   node eval/spikes/tools.mjs              names, plus the devtools tools no driver calls
 //   node eval/spikes/tools.mjs <tool>...    also print those tools' descriptions and input schemas
@@ -32,7 +32,7 @@ const MEASURED = {
     // set_network_cache and type_text are new. 0.10.7 against 0.10.3:
     // print_page is new; send_bidi_command is new but Mozilla-internal.
     // 0.11.0 against 0.10.7: list_extensions moved from the Mozilla-internal
-    // build to the public one.
+    // build to the public one. 0.11.1 against 0.11.0: wait_for is new.
     tools: [
       'accept_dialog', 'clear_console_messages', 'clear_downloads', 'clear_snapshot', 'click_by_uid',
       'close_firefox_session', 'close_page', 'dismiss_dialog', 'drag_by_uid_to_uid', 'enable_debugger',
@@ -44,7 +44,7 @@ const MEASURED = {
       'remove_logpoint', 'resolve_uid_to_selector', 'screencast_start', 'screencast_stop',
       'screenshot_by_uid', 'screenshot_page', 'select_page', 'set_download_behavior',
       'set_logpoint', 'set_network_cache', 'set_viewport_size', 'take_snapshot', 'type_text',
-      'uninstall_extension', 'upload_file_by_uid',
+      'uninstall_extension', 'upload_file_by_uid', 'wait_for',
     ],
     unexercised: [
       'clear_console_messages', 'clear_snapshot', 'close_firefox_session',
@@ -54,6 +54,7 @@ const MEASURED = {
       'profiler_start', 'profiler_stop', 'remove_logpoint', 'screencast_start',
       'screencast_stop', 'screenshot_by_uid', 'screenshot_page', 'set_download_behavior',
       'set_logpoint', 'set_network_cache', 'type_text', 'uninstall_extension',
+      'wait_for',
     ],
   },
   playwright: {
