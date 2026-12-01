@@ -81,7 +81,8 @@ site server itself uses node builtins. The `firefox-devtools-mcp` condition and 
 1. `--mcp-command "<cmd>"` (`eval/run.mjs` only)
 2. `FIREFOX_DEVTOOLS_MCP=/path/to/checkout`, a checkout's repo root, whose
    `dist/index.js` is used; the checkout must have been built (`npm run build`)
-3. the `@mozilla/firefox-devtools-mcp` dependency installed by `npm install`
+3. the `@mozilla/firefox-mcp` dependency installed by `npm install` (the package
+   was `@mozilla/firefox-devtools-mcp` before 0.11.0; the condition keeps that name)
 
 A `firefox-devtools-mcp@<label>` condition skips that order and runs the root, or the
 dependency, that its `--devtools-build <label>=<root|dep>` names. Without one of the
@@ -195,12 +196,12 @@ So drive a capability through the tool surface before you build a task on it, an
 spike the tools no task exercises. A tool that reports success while doing nothing
 is the failure mode to expect, and `drag_by_uid_to_uid` is the standing example: it
 sends only untrusted dragstart and drop events, so a pointer-driven list does not
-move while the tool reports a drag. A wrapping label does not name an input. `fill` on
+move while the tool reports a drag. `fill` on
 `type=range` silently keeps the old value. On `type=date` and `datetime-local` it types
 the value key by key, so an ISO value silently stores a wrong date (7030-02-02 for
-2027-03-04), and only the locale's typed order (03/04/2027) lands. On `select[multiple]`
-it leaves one option selected, and a fill on any select within 1000ms of the last
-extends Firefox's typeahead string instead of starting a new one. `click_by_uid`
+2027-03-04), and only the locale's typed order (03/04/2027) lands. On a select it picks
+the option whose value or whole text matches, replaces a `select[multiple]` selection
+with that one option, and fails listing every option when none matches. `click_by_uid`
 scrolls an element into view only when it lies outside the window, so a click on one
 a scroll container clips lands on whatever covers that point. Design around each
 rather than discovering it mid-build. A task built on a capability that does not work

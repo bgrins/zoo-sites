@@ -39,8 +39,10 @@ export const DRIVERS = {
         if (!/^£[\d,]+\.\d{2}$/.test(total)) throw new Error(`the checkout shows no total (${total})`);
         const tabsBefore = await countTabs();
         await mcp('click_by_uid', { uid: linkUid });
+        // A new tab is listed before its page has a title, so wait for the title
+        // select() picks it by.
         await until('the authorizer to open in a second tab', async () =>
-          (await countTabs()) > tabsBefore
+          (await countTabs()) > tabsBefore && (await pages()).includes('Anverra Pay')
         );
         // Everything past this point runs with the extra tab open; whatever
         // happens, the tab must not leak into the next task on this worker.
