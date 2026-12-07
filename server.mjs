@@ -26,7 +26,7 @@
 import http from 'node:http';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
-import { dirname, extname, join, normalize } from 'node:path';
+import { dirname, extname, join, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOCUMENTS, SITES } from './sites/index.mjs';
 import { pushTrimmed } from './sites/lib.mjs';
@@ -890,7 +890,7 @@ export async function startPagesServer({
 
     let pathname = null;
     try {
-      pathname = normalize(decodeURIComponent(pathname0));
+      pathname = posix.normalize(decodeURIComponent(pathname0));
     } catch {}
     // A NUL names no file, and the filesystem refuses a path holding one.
     if (pathname === null || pathname.includes('\0')) {
@@ -913,7 +913,7 @@ export async function startPagesServer({
     }
 
     const file = join(root, pathname);
-    if (file !== root && !file.startsWith(root + '/')) {
+    if (file !== root && !file.startsWith(root + sep)) {
       res.writeHead(403);
       res.end('forbidden');
       return;

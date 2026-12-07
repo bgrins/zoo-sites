@@ -24,7 +24,7 @@
 import { execFile } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -1513,7 +1513,7 @@ const CHECKS = {
       const scrub = makeScrub({ blinded, labels, blind, builds });
       const plan = blindingPlanFrom(blindingInputs({ runDir, results, blind, labels, meta }));
       stageItem({ dir, runDir, run: { meta, results }, rows: results.map((row) => ({ row, label: labels[row.condition] })), labels, blinded, blind, scrub, formats: plan.normalise });
-      const files = readdirSync(dir, { recursive: true }).filter((f) => statSync(join(dir, f)).isFile());
+      const files = readdirSync(dir, { recursive: true }).filter((f) => statSync(join(dir, f)).isFile()).map((f) => f.split(sep).join('/'));
       const text = (f) => (f.endsWith('.gz') ? gunzipSync(readFileSync(join(dir, f))) : readFileSync(join(dir, f))).toString('utf8');
       const all = files.map(text).join('\n');
       const steps = text(join('steps', `${labels[conds[0]]}.txt`));
