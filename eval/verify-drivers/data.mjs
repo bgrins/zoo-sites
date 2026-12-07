@@ -161,11 +161,11 @@ export const DRIVERS = {
         // already left behind.
         const want = Math.min((batch + 1) * 250, 5000);
         await until(`the first ${want} rows to have streamed`, async () => {
-          // The page groups the count in the browser's regional format (1.000 on en-NL).
+          // The page groups the count in the browser's regional format (1.000 on
+          // en-NL, a narrow no-break space on fr), so keep only its digits.
           const streamed = await evaluate(() => {
-            const group = new Intl.NumberFormat().formatToParts(1000).find((p) => p.type === 'group')?.value ?? ',';
-            const m = (document.getElementById('status')?.textContent ?? '').match(/^\s*(\S+)\s*\//);
-            return m ? Number(m[1].split(group).join('')) || 0 : 0;
+            const m = (document.getElementById('status')?.textContent ?? '').match(/^([^/]*)\//);
+            return m ? Number(m[1].replace(/\D/g, '')) || 0 : 0;
           });
           return Number(streamed) >= want ? streamed : null;
         });
