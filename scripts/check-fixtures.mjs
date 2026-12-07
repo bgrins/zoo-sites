@@ -20,7 +20,7 @@
 // the check stays runnable without installing anything.
 
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NOT_ZOO_SITES, ORIGINS, zooDomainsLabel } from '../manifest.mjs';
@@ -144,7 +144,7 @@ function unresolved(rel, origin, raw) {
   // Per-origin: the page is served at /<path within the origin>, and
   // server.mjs then rewrites the request onto the origin's subtree unless the
   // path is global or already carries the origin's legacy prefix.
-  const asked = resolveUrl('/' + relative(origin.dir, rel), ref);
+  const asked = resolveUrl('/' + posix.relative(origin.dir, rel), ref);
   if (isGlobal(asked) || DYNAMIC.some((re) => re.test(asked))) return out;
   const prefixed =
     asked === `/${origin.dir}` || asked.startsWith(`/${origin.dir}/`)
@@ -277,7 +277,7 @@ export function checkFixtures() {
 function runChecks() {
   const problems = [];
   const warnings = [];
-  const files = walk(PAGES).map((f) => relative(PAGES, f));
+  const files = walk(PAGES).map((f) => relative(PAGES, f).split(sep).join('/'));
 
   // 0. the_zoo publishes each origin at its manifest port, so a port is fixed
   // once shipped: entries are append-only and port = 8100 + array index. A
@@ -419,7 +419,7 @@ function runChecks() {
       for (const word of ['Privacy', 'Terms']) {
         if (!new RegExp(`\\b(?:${word}|${word.toUpperCase()})\\b`).test(text)) continue;
         const linked = anchors.some((a) => new RegExp(`\\b${word}\\b`, 'i').test(a.text) && loads(a.href));
-        if (!linked) addTo(legal, `${origin.dir}\t${word}`, relative(origin.dir, rel));
+        if (!linked) addTo(legal, `${origin.dir}\t${word}`, posix.relative(origin.dir, rel));
       }
     }
   }
@@ -452,7 +452,7 @@ function runChecks() {
       }
     }
     if (origin && !icons.length && exists(`/${origin.dir}/favicon.svg`)) {
-      addTo(iconless, origin.dir, relative(origin.dir, rel));
+      addTo(iconless, origin.dir, posix.relative(origin.dir, rel));
     }
   }
   problems.push(

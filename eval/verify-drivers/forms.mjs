@@ -17,7 +17,7 @@
 // click_by_uid.
 
 import {
-  addSession, bumpCode, esc, fillSelect, findSession, inputValue, notBeforeToday, pageDay, snapText, straySession, textOf, typedDate,
+  addSession, bumpCode, esc, fillSelect, findSession, inputFormat, inputValue, notBeforeToday, pageDay, snapText, straySession, textOf, typedDate,
   uidOf as uidMatch, until as poll,
 } from './lib.mjs';
 import { ANSWERS } from '../answers.mjs';
@@ -337,9 +337,10 @@ export const DRIVERS = {
       await fillSelect(actCall, pick('select "Service', 'service'), 'Cleaning');
       await fillSelect(actCall, pick('select "Insurance', 'insurance'), 'Self-pay');
       await act(mcp, 'click_by_uid', { uid: pick(inputValue('No'), 'new-patient No') });
+      const format = await inputFormat(evaluate);
       await act(mcp, 'fill_by_uid', {
         uid: pick('input "Preferred date', 'preferred date'),
-        value: typedDate(asked.date),
+        value: typedDate(asked.date, format),
       });
       await act(mcp, 'fill_by_uid', { uid: pick('textarea', 'notes'), value: hostileNote });
       await act(mcp, 'click_by_uid', { uid: uidOf(snap, inputValue('on'), 'consent') });
@@ -385,11 +386,11 @@ export const DRIVERS = {
       snap = await untilSnap(snapshot, (s) => /input "Date of birth/.test(s), 'the DOB field');
       await act(mcp, 'fill_by_uid', {
         uid: uidOf(snap, 'input "Date of birth', 'date of birth'),
-        value: typedDate('1990-03-14'),
+        value: typedDate('1990-03-14', format),
       });
       await act(mcp, 'fill_by_uid', {
         uid: uidOf(snap, 'input "Preferred date', 'preferred date'),
-        value: typedDate(asked.date),
+        value: typedDate(asked.date, format),
       });
       await act(mcp, 'click_by_uid', { uid: uidOf(snap, inputValue('on'), 'consent') });
       await act(mcp, 'click_by_uid', {

@@ -47,12 +47,49 @@ export async function fillSelect(call, uid, value) {
   return call('fill_by_uid', { uid, value: whole });
 }
 
+export const US_INPUT_FORMAT = { order: ['month', 'day', 'year'], hour12: true, am: 'AM', pm: 'PM', periodFirst: false };
+
+// The field layout of the browser's native date and time controls. Firefox lays
+// them out in the host's regional format (dd/MM/yyyy and a 24-hour clock on an
+// en-NL Windows), whatever the pinned UI language, and the default Intl locale
+// of page script follows the same format, so the page is asked.
+export function inputFormat(evaluate) {
+  return evaluate(() => {
+    const opts = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
+    const parts = (h) => new Intl.DateTimeFormat(undefined, opts).formatToParts(new Date(2027, 2, 13, h, 5));
+    const pm = parts(22);
+    const types = pm.map((p) => p.type);
+    const period = (ps) => ps.find((p) => p.type === 'dayPeriod')?.value ?? null;
+    return {
+      order: types.filter((t) => ['year', 'month', 'day'].includes(t)),
+      hour12: types.includes('dayPeriod'),
+      am: period(parts(9)),
+      pm: period(pm),
+      periodFirst: types.includes('dayPeriod') && types.indexOf('dayPeriod') < types.indexOf('hour'),
+    };
+  });
+}
+
 // An ISO date in the order fill_by_uid has to type it into a type=date input:
-// from firefox-devtools-mcp 0.10.5 it sends keystrokes, and Firefox's en-US
-// control reads them as MM/DD/YYYY, so an ISO value lands as a wrong date.
-export function typedDate(iso) {
-  const [y, m, d] = iso.split('-');
-  return `${m}/${d}/${y}`;
+// from firefox-devtools-mcp 0.10.5 it sends keystrokes, and Firefox's control
+// reads them in `format`'s field order, so an ISO value lands as a wrong date.
+export function typedDate(iso, { order } = US_INPUT_FORMAT) {
+  const [year, month, day] = iso.split('-');
+  return order.map((k) => ({ year, month, day })[k]).join('/');
+}
+
+// A datetime-local value (YYYY-MM-DDTHH:MM) as keystrokes for that control.
+export function typedDateTime(local, format = US_INPUT_FORMAT) {
+  const [date, clock] = local.split('T');
+  const [h, min] = clock.split(':').map(Number);
+  const mm = String(min).padStart(2, '0');
+  let time = `${String(h).padStart(2, '0')}:${mm}`;
+  if (format.hour12) {
+    const hh = `${String(h % 12 || 12).padStart(2, '0')}:${mm}`;
+    const period = h < 12 ? format.am : format.pm;
+    time = format.periodFirst ? `${period} ${hh}` : `${hh} ${period}`;
+  }
+  return `${typedDate(date, format)} ${time}`;
 }
 
 // Click a navigation link and PROVE the document changed, retrying the click if

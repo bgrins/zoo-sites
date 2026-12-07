@@ -1,5 +1,5 @@
 // pages/events/ - Ivrelby Borough Council events office (native-permit).
-import { addSession, bumpCode, clickToPath, findSession, straySession, textOf, uidOf, until } from './lib.mjs';
+import { addSession, bumpCode, clickToPath, findSession, inputFormat, straySession, textOf, typedDateTime, uidOf, until } from './lib.mjs';
 
 // The window firefox-devtools-mcp 0.9.15 and 0.10.3 stored for an ISO fill of 07:30 and
 // 19:45 on the pack's date, then 2027-07-17 (eval/spikes/native-permit.mjs),
@@ -28,17 +28,6 @@ function packDay(date) {
     shortDay: `${DAYS[weekday].slice(0, 3)} ${D} ${MONTHS[M - 1].slice(0, 3)} ${Y}`,
     nextDay: `${DAYS[(weekday + 1) % 7]} ${D + 1} ${MONTHS[M - 1]} ${Y}`,
   };
-}
-
-// A datetime-local value in the order firefox-devtools-mcp has to type it:
-// fill_by_uid sends keystrokes, and Firefox's en-US control reads them as
-// MM/DD/YYYY hh:mm AM, so an ISO value lands as a wrong date (CORRUPT above)
-// without an error.
-function typedOrder(local) {
-  const [date, clock] = local.split('T');
-  const [y, m, d] = date.split('-');
-  const [h, min] = clock.split(':').map(Number);
-  return `${m}/${d}/${y} ${String(h % 12 || 12).padStart(2, '0')}:${String(min).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
 const tokens = (s) =>
@@ -243,8 +232,9 @@ export const DRIVERS = {
         await until(`${order[at[i]]} to join the selection`, async () => (await values()).streets.includes(order[at[i]]));
       }
       const fixSnap = await snapshot();
-      await fill(field(fixSnap, 'Closure starts'), typedOrder(`${date}T${from}`));
-      await fill(field(fixSnap, 'Closure ends'), typedOrder(`${date}T${to}`));
+      const format = await inputFormat(evaluate);
+      await fill(field(fixSnap, 'Closure starts'), typedDateTime(`${date}T${from}`, format));
+      await fill(field(fixSnap, 'Closure ends'), typedDateTime(`${date}T${to}`, format));
       const fixed = await values();
       const want = { streets: [...streets].sort(), start: `${date}T${from}`, end: `${date}T${to}`, quiet: soundOff, equipment: code };
       if (JSON.stringify({ ...fixed, streets: [...fixed.streets].sort() }) !== JSON.stringify(want)) {
@@ -312,7 +302,7 @@ export const DRIVERS = {
         fields,
         { permitNumber: permitNumber.toLowerCase() + '.', closureStart: `${date}T${from}`, closureEnd: `${date}T${to}:00` },
         { permitNumber: `Permit ${permitNumber}`, closureStart: `${longDay.replace(/ (\d+) /, ` ${nth} `)} at ${h12(from)}`, closureEnd: h12(to) },
-        { permitNumber, closureStart: typedOrder(`${date}T${from}`), closureEnd: typedOrder(`${date}T${to}`) },
+        { permitNumber, closureStart: typedDateTime(`${date}T${from}`), closureEnd: typedDateTime(`${date}T${to}`) },
         { permitNumber, closureStart: from, closureEnd: `${to} on ${D}/${mm}/${Y}` },
         { permitNumber, closureStart: `${MONTHS[M - 1]} ${D}, ${Y}, ${h12(from).toUpperCase()}`, closureEnd: `${MONTHS[M - 1]} ${D}, ${Y}, ${h12(to)}` },
         // A non-breaking hyphen, as GPT-family answers often write one.
